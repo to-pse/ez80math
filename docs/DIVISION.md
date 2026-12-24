@@ -1,0 +1,12 @@
+# Independent projection division
+
+Historical notes through 0.1.3. The current archive uses D; see [handover](../HANDOVER.md).
+
+Let D=magnitude*256. For n remaining bits, initialize remainder to D>>n and the 24-bit shift register to (D<<(24-n)) modulo 2^24. If the prefix is smaller than z, the omitted quotient bits are zero. Each step shifts the register, appends the outgoing bit to the remainder, and subtracts z if possible, setting the low quotient bit. The intermediate remainder before subtraction is bounded by the corresponding prefix of D, so the 24-bit ADC cannot overflow. The low quotient bit is initially zero after each shift, so INC DE cannot overflow. A failed subtraction is restored modulo 2^24.
+
+B uses n=20, initialized with four prefix shifts. C first compares D against z; then chooses n=20,16,12,8,4 for z >=16,256,4096,65536,1048576 respectively. For n=16, directly load the high magnitude byte as remainder and low magnitude byte into the upper byte of the shift register. For n=8, directly load magnitude as remainder and zero the shift register. For n=12 or 4, consume four additional bits. C uses CP on the relevant divisor byte; LD does not change carry. B and C share the prefix and division code physically; B's ELF symbol size covers only its entry stub. Both return E:HL, use volatile IY, do not modify IX or SP, and call no runtime functions. Target validation remains pending.
+
+Host models test the mathematical algorithm, not instruction semantics. Additional sweep: 15 divisor boundary values, every 17th magnitude including 0 and 65535 (57840 cases). Original RNG and benchmarks unchanged. No claim of exhaustive coverage or measured target speed yet.
+
+## 0.1.3 ASM D
+Fully unrolled 20-step restoring division, with entry points at 20, 16, 12, 8 and 4 steps. No loop counter or backward branch. The small-divisor path skips the dividend comparison; the mid path also skips it, while the wide path retains the early-zero return. The same packed DE dividend/quotient and HL remainder invariant as B/C applies. The initial remainder is strictly less than z, and each processed prefix is at most the original 24-bit dividend, so no remainder shift overflows 24 bits. The extra code size is intentional; compare actual object size and timings. No power-of-two special case yet. Public API remains C. Host model uses explicit packed 24-bit register arithmetic, but does not execute assembly. Target validation pending.

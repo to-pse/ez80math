@@ -1,0 +1,13 @@
+/bin/
+/obj/
+/build-lib/
+/lib/*.a
+/lib/*.a.tmp
+__pycache__/
+
+# Local notes and historical work instructions
+/docs/HANDOVER.md
+/internal/
+AUFTRAG*.md
+ARBEITSAUFTRAG*.md
+ERGEBNIS*.md
