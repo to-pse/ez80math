@@ -20,17 +20,33 @@ and compare hashes. `lib-clean` only removes library outputs.
 
 ## Consumer build
 
-Pin a submodule revision or copy a complete source snapshot. Run
-`make -C third_party/ez80math lib` before linking. For example:
+Optimized AGONZONE builds use a writable `../ez80math` tree beside the
+game, alongside `../agonvec` (`AGONVEC_DIR`) and `../agonruntime-addon`
+(`AGONRUNTIME_ADDON_DIR`). Override `EZ80MATH_DIR` with an absolute path
+for another location. AGONOIDS does not use this library. Neither of the
+other two libraries is needed to build the math archive.
+
+The consumer checks `EZ80MATH_VERSION` in [public/ez80math.h](public/ez80math.h)
+for `0.1.10`. Pin the full Git commit ID of each required component in
+the consumer build record and compare it with `git rev-parse HEAD` in
+each clean checkout. The version alone cannot identify a revision.
+For distribution, export the complete game and library trees separately
+with `git archive` at the recorded commits. Supply their IDs, archive
+hashes and agondev 0.23 settings with the build instructions. Keep both
+[MIT notices](README.md#license) with the sources and library.
+
+Unpack the trees as siblings. Run `make -C ../ez80math lib` before
+linking, or invoke the same target from the game build. For example:
 
 ```make
-EZM := third_party/ez80math
-CFLAGS += -I$(EZM)/public
-# Link order: application objects, then $(EZM)/lib/libez80math.a
+EZ80MATH_DIR ?= ../ez80math
+CFLAGS := -I$(EZ80MATH_DIR)/public $(CFLAGS)
+LIBS += $(EZ80MATH_DIR)/lib/libez80math.a
 ```
 
-Alternatively use `-Lthird_party/ez80math/lib -lez80math` after objects.
-Use only `public/` for the consumer include path. Rebuild from source
+Place the archive after the application objects in the link. Put `public/`
+ahead of any older game-local header. The library's `include/ez80math.h`
+is for the test executable only. Rebuild from source
 when changing tools or snapshots. Check the [observed ABI](docs/ABI.md)
 on the target. No startup code, engine, runtime add-on or tests are linked
 into the archive.

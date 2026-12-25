@@ -1,4 +1,9 @@
-# 0.1.0 emulator baseline (user session)
+# Historical emulator measurements
+
+These results cover 0.1.0 through 0.1.6. For the selected 0.1.10
+archive and outstanding target checks, see [HANDOVER.md](../HANDOVER.md).
+
+## 0.1.0 emulator baseline (user session)
 4096 calls, -O2; reported ticks ref/C: project 32/18, q14 30/16, mul16 12/12. PASS 4624 vectors. Timer frequency not verified. 0.1.1 uses 65536 calls (16x); checksums wrap modulo 2^32. Host timings not comparable. Original benchmark dataset retained; additional synthetic distributions are not actual AGONZONE traces.
 
 ## 0.1.1 emulator measurement

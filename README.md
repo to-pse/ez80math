@@ -2,13 +2,16 @@
 
 Integer projection and fixed-point arithmetic for eZ80 ADL. Build from
 source with agondev 0.23: `make lib`. Include `<ez80math.h>` from `public/`
-and link `lib/libez80math.a` after the calling objects. See [BUILD.md](BUILD.md)
-for setup, integration and tests.
+and link `lib/libez80math.a` after the calling objects. See the
+[consumer build](BUILD.md#consumer-build) for source pins and integration.
 
 ## API
 
 [public/ez80math.h](public/ez80math.h) defines `EZ80MATH_VERSION` and the
-seven C entry points. Signed division truncates toward zero.
+seven C entry points. The same-named [private header](include/ez80math.h)
+includes the public one and adds references, experimental variants and
+test wrappers for the standalone executable. Do not select `include/`
+in an application. Signed division truncates toward zero.
 
 | Function | Result | Inputs |
 |---|---|---|
@@ -25,6 +28,12 @@ Outside Signed12, use `ezm_project` on the magnitude and restore the sign
 if its bounds hold; otherwise use a wider calculation in the caller.
 Fused operations scale only once. Four −32768 inputs to `ezm_madd_q14`
 produce +131072.
+
+## Validation
+
+See [BUILD.md](BUILD.md#tests) for the separate host, target and archive
+checks and [HANDOVER.md](HANDOVER.md) for their status. The
+[emulator measurements](docs/BASELINE.md) cover earlier versions.
 
 ## License
 
